@@ -10,16 +10,16 @@ Experience the classic game with an AI opponent, multiple difficulty levels, cus
 ![Introduction](./Screenschots/intro.png)
 
 ### Main Menu
-![Main Menu](./Screenshots/menu.png)
+![Main Menu](./Screenschots/menu.png)
 
 ### Gameplay
-![Gameplay](./Screenshots/gameplay.png)
+![Gameplay](./Screenschots/gameplay.png)
 
 ### Game Result
-![Game Result](./Screenshots/result.png)
+![Game Result](./Screenschots/result.png)
 
 ### Game History
-![Game History](./Screenshots/history.png)
+![Game History](./Screenschots/history.png)
 
 ## Features
 
