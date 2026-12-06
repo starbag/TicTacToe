@@ -6,6 +6,8 @@ public partial class MenuPage : ContentPage
     private string _currentTheme = "Frost";
     private bool _senderIsBusy;
     private bool _isChangingTheme;
+    private bool _introPlayed;
+    private bool _introSkipped;
 
     public MenuPage()
     {
@@ -28,8 +30,116 @@ public partial class MenuPage : ContentPage
     {
         base.OnAppearing();
 
+        if (!_introPlayed)
+        {
+            _introPlayed = true;
+            await PlayIntroAsync();
+            return;
+        }
+
         Opacity = 0;
         await this.FadeTo(1, 300, Easing.CubicOut);
+    }
+
+
+    private async Task PlayIntroAsync()
+    {
+        _introSkipped = false;
+
+        IntroOverlay.IsVisible = true;
+        IntroOverlay.Opacity = 1;
+
+        IntroX.Opacity = 0;
+        IntroO.Opacity = 0;
+        IntroTitle.Opacity = 0;
+        IntroSubtitle.Opacity = 0;
+        IntroLine.Opacity = 0;
+        SkipIntroButton.Opacity = 0;
+
+        IntroX.TranslationX = -160;
+        IntroO.TranslationX = 160;
+        IntroX.Scale = 0.5;
+        IntroO.Scale = 0.5;
+
+        IntroTitle.TranslationY = 35;
+        IntroTitle.Scale = 0.85;
+        IntroSubtitle.TranslationY = 20;
+
+        IntroGlowLeft.Scale = 0.5;
+        IntroGlowRight.Scale = 0.5;
+        IntroGlowCenter.Scale = 0.3;
+
+        await SkipIntroButton.FadeTo(1, 500, Easing.CubicOut);
+
+        if (_introSkipped) return;
+
+        await Task.Delay(700);
+
+        if (_introSkipped) return;
+
+        await Task.WhenAll(
+            IntroGlowLeft.ScaleTo(1.5, 1800, Easing.CubicOut),
+            IntroGlowRight.ScaleTo(1.5, 1800, Easing.CubicOut),
+            IntroGlowCenter.ScaleTo(1.8, 1800, Easing.CubicOut),
+            IntroX.FadeTo(1, 1200, Easing.CubicOut),
+            IntroX.TranslateTo(0, 0, 1200, Easing.CubicOut),
+            IntroX.ScaleTo(1, 1200, Easing.CubicOut),
+            IntroO.FadeTo(1, 1200, Easing.CubicOut),
+            IntroO.TranslateTo(0, 0, 1200, Easing.CubicOut),
+            IntroO.ScaleTo(1, 1200, Easing.CubicOut)
+        );
+
+        if (_introSkipped) return;
+
+        await Task.Delay(700);
+
+        if (_introSkipped) return;
+
+        await Task.WhenAll(
+            IntroTitle.FadeTo(1, 1000, Easing.CubicOut),
+            IntroTitle.TranslateTo(0, 0, 1000, Easing.CubicOut),
+            IntroTitle.ScaleTo(1, 1000, Easing.CubicOut),
+            IntroLine.FadeTo(1, 900, Easing.CubicOut)
+        );
+
+        if (_introSkipped) return;
+
+        await Task.Delay(700);
+
+        if (_introSkipped) return;
+
+        await Task.WhenAll(
+            IntroSubtitle.FadeTo(1, 900, Easing.CubicOut),
+            IntroSubtitle.TranslateTo(0, 0, 900, Easing.CubicOut)
+        );
+
+        if (_introSkipped) return;
+
+        await Task.Delay(2200);
+
+        if (_introSkipped) return;
+
+        await FinishIntroAsync();
+    }
+
+
+    private async void OnSkipIntroClicked(object? sender, EventArgs e)
+    {
+        if (!IntroOverlay.IsVisible)
+            return;
+
+        _introSkipped = true;
+        await FinishIntroAsync();
+    }
+
+    private async Task FinishIntroAsync()
+    {
+        await IntroOverlay.FadeTo(0, 350, Easing.CubicIn);
+        IntroOverlay.IsVisible = false;
+        IntroOverlay.Opacity = 1;
+
+        Opacity = 0;
+        await this.FadeTo(1, 350, Easing.CubicOut);
     }
 
     private async void OnEasyClicked(object? sender, EventArgs e)
@@ -242,6 +352,16 @@ public partial class MenuPage : ContentPage
 
         GlowLeft.Fill = new SolidColorBrush(glowLeft);
         GlowRight.Fill = new SolidColorBrush(glowRight);
+
+        IntroGlowLeft.Fill = new SolidColorBrush(glowLeft);
+        IntroGlowRight.Fill = new SolidColorBrush(glowRight);
+        IntroGlowCenter.Fill = new SolidColorBrush(accent);
+
+        IntroX.TextColor = accent;
+        IntroO.TextColor = glowRight;
+        IntroTitle.TextColor = title;
+        IntroSubtitle.TextColor = subtitle;
+        IntroLine.Color = accent;
 
         AccentLine.Color = accent;
 
