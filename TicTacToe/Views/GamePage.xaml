@@ -126,6 +126,21 @@
 
             </Grid>
 
+
+            <Button
+                Text="GAME HISTORY"
+                FontAttributes="Bold"
+                FontSize="14"
+                CharacterSpacing="2"
+                TextColor="#60A5FA"
+                BackgroundColor="#151E32"
+                BorderColor="#293750"
+                BorderWidth="1"
+                CornerRadius="14"
+                HeightRequest="50"
+                Clicked="OnHistoryClicked" />
+
+
             <Button
                 x:Name="NewGameButton"
                 Text="NEW GAME"

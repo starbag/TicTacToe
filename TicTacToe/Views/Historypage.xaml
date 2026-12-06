@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="TicTacToe.Views.HistoryPage"
+    Title="Game History"
+    BackgroundColor="#0B1020">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="22"
+            Spacing="18">
+
+            <Label
+                Text="GAME HISTORY"
+                FontSize="28"
+                FontAttributes="Bold"
+                TextColor="#F8FAFC"
+                HorizontalOptions="Center" />
+
+            <Label
+                Text="YOUR PREVIOUS MATCHES"
+                FontSize="10"
+                CharacterSpacing="2"
+                TextColor="#64748B"
+                HorizontalOptions="Center" />
+
+            <Label
+                x:Name="EmptyLabel"
+                Text="No games played yet."
+                FontSize="16"
+                TextColor="#94A3B8"
+                HorizontalOptions="Center"
+                Margin="0,35,0,0" />
+
+            <VerticalStackLayout
+                x:Name="HistoryList"
+                Spacing="12" />
+
+            <Button
+                Text="BACK TO GAME"
+                FontAttributes="Bold"
+                TextColor="White"
+                BackgroundColor="#2563EB"
+                CornerRadius="14"
+                HeightRequest="52"
+                Clicked="OnBackClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

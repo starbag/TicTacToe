@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.Maui.Devices;
 using TicTacToe.ViewModels;
+using TicTacToe.Views;
 
 namespace TicTacToe.Views;
 
@@ -117,4 +118,14 @@ public partial class GamePage : ContentPage
 
         NewGameButton.IsEnabled = !_viewModel.IsThinking;
     }
+
+
+    private async void OnHistoryClicked(object? sender, EventArgs e)
+    {
+        if (_viewModel.IsThinking)
+            return;
+
+        await Navigation.PushAsync(new HistoryPage());
+    }
+
 }
