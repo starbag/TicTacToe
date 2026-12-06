@@ -11,6 +11,7 @@ public class GameViewModel : INotifyPropertyChanged
     private readonly Game _game;
     private readonly AIService _aiService;
     private readonly DatabaseService _databaseService;
+    private readonly string _difficulty;
 
     private string _status = "Your turn";
     private bool _isThinking;
@@ -29,6 +30,8 @@ public class GameViewModel : INotifyPropertyChanged
         }
     }
 
+    public string Difficulty => _difficulty.ToUpperInvariant();
+
     public bool IsThinking
     {
         get => _isThinking;
@@ -40,13 +43,15 @@ public class GameViewModel : INotifyPropertyChanged
     }
 
     public bool IsGameOver => _game.IsGameOver;
+
     public char Winner => _game.Winner;
 
-    public GameViewModel()
+    public GameViewModel(string difficulty)
     {
         _game = new Game();
         _aiService = new AIService();
         _databaseService = new DatabaseService();
+        _difficulty = difficulty;
     }
 
     public bool MakePlayerMove(int row, int col)
@@ -60,6 +65,7 @@ public class GameViewModel : INotifyPropertyChanged
         _moveCount++;
 
         OnPropertyChanged(nameof(IsGameOver));
+        OnPropertyChanged(nameof(Winner));
 
         if (_game.IsGameOver)
         {
@@ -68,7 +74,7 @@ public class GameViewModel : INotifyPropertyChanged
         }
 
         IsThinking = true;
-        Status = "AI is thinking...";
+        Status = "AI IS THINKING...";
 
         return true;
     }
@@ -78,9 +84,9 @@ public class GameViewModel : INotifyPropertyChanged
         if (!IsThinking || _game.IsGameOver)
             return;
 
-        await Task.Delay(550);
+        await Task.Delay(650);
 
-        var move = _aiService.GetBestMove(_game);
+        var move = _aiService.GetMove(_game, _difficulty);
 
         if (move.Row >= 0 && move.Col >= 0)
         {
@@ -91,6 +97,8 @@ public class GameViewModel : INotifyPropertyChanged
         IsThinking = false;
 
         OnPropertyChanged(nameof(IsGameOver));
+        OnPropertyChanged(nameof(Winner));
+
         UpdateStatus();
     }
 
@@ -98,8 +106,6 @@ public class GameViewModel : INotifyPropertyChanged
     {
         if (!_game.IsGameOver || _gameSaved)
             return;
-
-        _gameSaved = true;
 
         string result = _game.Winner switch
         {
@@ -116,6 +122,7 @@ public class GameViewModel : INotifyPropertyChanged
         };
 
         await _databaseService.AddGameAsync(history);
+        _gameSaved = true;
     }
 
     public Task<List<GameHistory>> GetHistoryAsync()
@@ -133,22 +140,24 @@ public class GameViewModel : INotifyPropertyChanged
         _game.Reset();
         _moveCount = 0;
         _gameSaved = false;
+
         IsThinking = false;
-        Status = "Your turn";
+        Status = "YOUR TURN";
 
         OnPropertyChanged(nameof(IsGameOver));
+        OnPropertyChanged(nameof(Winner));
     }
 
     private void UpdateStatus()
     {
         if (_game.Winner == 'X')
-            Status = "You win!";
+            Status = "YOU ARE THE CHAMPION!";
         else if (_game.Winner == 'O')
-            Status = "AI wins!";
+            Status = "AI WINS!";
         else if (_game.IsGameOver)
-            Status = "It's a draw!";
+            Status = "IT'S A DRAW!";
         else
-            Status = "Your turn";
+            Status = "YOUR TURN";
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)

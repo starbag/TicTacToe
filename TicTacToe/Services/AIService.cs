@@ -5,35 +5,45 @@ namespace TicTacToe.Services;
 
 public class AIService
 {
+    public (int Row, int Col) GetMove(Game game, string difficulty)
+    {
+        List<(int Row, int Col)> availableMoves = GetAvailableMoves(game.Board);
+
+        if (availableMoves.Count == 0)
+            return (-1, -1);
+
+        if (difficulty == "Easy")
+            return availableMoves[Random.Shared.Next(availableMoves.Count)];
+
+        if (difficulty == "Hard" && Random.Shared.NextDouble() < 0.25)
+            return availableMoves[Random.Shared.Next(availableMoves.Count)];
+
+        return GetBestMove(game);
+    }
+
     public (int Row, int Col) GetBestMove(Game game)
     {
         int bestScore = int.MinValue;
-        int bestRow = -1;
-        int bestCol = -1;
+        (int Row, int Col) bestMove = (-1, -1);
 
-        for (int row = 0; row < 3; row++)
+        List<(int Row, int Col)> availableMoves = GetAvailableMoves(game.Board);
+
+        foreach (var move in availableMoves)
         {
-            for (int col = 0; col < 3; col++)
+            game.Board[move.Row, move.Col] = 'O';
+
+            int score = Minimax(game.Board, false, 0);
+
+            game.Board[move.Row, move.Col] = '\0';
+
+            if (score > bestScore)
             {
-                if (game.Board[row, col] == '\0')
-                {
-                    game.Board[row, col] = 'O';
-
-                    int score = Minimax(game.Board, false, 0);
-
-                    game.Board[row, col] = '\0';
-
-                    if (score > bestScore)
-                    {
-                        bestScore = score;
-                        bestRow = row;
-                        bestCol = col;
-                    }
-                }
+                bestScore = score;
+                bestMove = move;
             }
         }
 
-        return (bestRow, bestCol);
+        return bestMove;
     }
 
     private int Minimax(char[,] board, bool isMaximizing, int depth)
@@ -49,31 +59,56 @@ public class AIService
         if (IsBoardFull(board))
             return 0;
 
-        int bestScore = isMaximizing
-            ? int.MinValue
-            : int.MaxValue;
+        if (isMaximizing)
+        {
+            int bestScore = int.MinValue;
+
+            foreach (var move in GetAvailableMoves(board))
+            {
+                board[move.Row, move.Col] = 'O';
+
+                int score = Minimax(board, false, depth + 1);
+
+                board[move.Row, move.Col] = '\0';
+
+                bestScore = Math.Max(bestScore, score);
+            }
+
+            return bestScore;
+        }
+        else
+        {
+            int bestScore = int.MaxValue;
+
+            foreach (var move in GetAvailableMoves(board))
+            {
+                board[move.Row, move.Col] = 'X';
+
+                int score = Minimax(board, true, depth + 1);
+
+                board[move.Row, move.Col] = '\0';
+
+                bestScore = Math.Min(bestScore, score);
+            }
+
+            return bestScore;
+        }
+    }
+
+    private List<(int Row, int Col)> GetAvailableMoves(char[,] board)
+    {
+        List<(int Row, int Col)> moves = new();
 
         for (int row = 0; row < 3; row++)
         {
             for (int col = 0; col < 3; col++)
             {
                 if (board[row, col] == '\0')
-                {
-                    board[row, col] = isMaximizing ? 'O' : 'X';
-
-                    int score = Minimax(board, !isMaximizing, depth + 1);
-
-                    board[row, col] = '\0';
-
-                    if (isMaximizing)
-                        bestScore = Math.Max(bestScore, score);
-                    else
-                        bestScore = Math.Min(bestScore, score);
-                }
+                    moves.Add((row, col));
             }
         }
 
-        return bestScore;
+        return moves;
     }
 
     private char GetWinner(char[,] board)
@@ -106,10 +141,13 @@ public class AIService
 
     private bool IsBoardFull(char[,] board)
     {
-        foreach (char cell in board)
+        for (int row = 0; row < 3; row++)
         {
-            if (cell == '\0')
-                return false;
+            for (int col = 0; col < 3; col++)
+            {
+                if (board[row, col] == '\0')
+                    return false;
+            }
         }
 
         return true;

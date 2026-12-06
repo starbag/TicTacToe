@@ -3,164 +3,319 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="TicTacToe.Views.GamePage"
-    Title="Tic Tac Toe"
-    BackgroundColor="#0B1020">
+    NavigationPage.HasNavigationBar="False"
+    BackgroundColor="#07111F">
 
-    <ScrollView>
-        <VerticalStackLayout
-            Padding="25"
-            Spacing="22"
-            VerticalOptions="Center">
+    <Grid x:Name="RootGrid">
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#07111F" Offset="0.0" />
+                <GradientStop Color="#10263D" Offset="0.5" />
+                <GradientStop Color="#080F1D" Offset="1.0" />
+            </LinearGradientBrush>
+        </Grid.Background>
 
-            <VerticalStackLayout Spacing="6">
-                <Label
-                    Text="TIC TAC TOE"
-                    FontSize="32"
-                    FontAttributes="Bold"
-                    TextColor="#F8FAFC"
-                    HorizontalOptions="Center" />
+        <Ellipse
+            WidthRequest="250"
+            HeightRequest="250"
+            Fill="#1B6C9C"
+            Opacity="0.12"
+            HorizontalOptions="Start"
+            VerticalOptions="Start"
+            TranslationX="-120"
+            TranslationY="-100" />
 
-                <Label
-                    Text="THE ULTIMATE CHALLENGE"
-                    FontSize="11"
-                    CharacterSpacing="3"
-                    TextColor="#64748B"
-                    HorizontalOptions="Center" />
-            </VerticalStackLayout>
-
-            <Border
-                BackgroundColor="#151E32"
-                Stroke="#293750"
-                StrokeThickness="1"
-                Padding="15"
-                StrokeShape="RoundRectangle 16">
+        <ScrollView>
+            <VerticalStackLayout
+                Padding="22,35,22,25"
+                Spacing="18">
 
                 <VerticalStackLayout Spacing="5">
                     <Label
-                        Text="GAME STATUS"
+                        Text="✧  TIC TAC TOE  ✧"
+                        FontSize="27"
+                        FontAttributes="Bold"
+                        CharacterSpacing="3"
+                        TextColor="#EAF8FF"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        Text="{Binding Difficulty, StringFormat='DIFFICULTY  •  {0}'}"
                         FontSize="10"
-                        CharacterSpacing="2"
-                        TextColor="#64748B"
-                        HorizontalOptions="Center" />
+                        CharacterSpacing="3"
+                        TextColor="#78BBD9"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <Border
+                    Background="#1BFFFFFF"
+                    Stroke="#55C7F5FF"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="14,12">
 
                     <Label
                         Text="{Binding Status}"
-                        FontSize="21"
+                        FontSize="15"
                         FontAttributes="Bold"
-                        TextColor="#F8FAFC"
-                        HorizontalOptions="Center" />
-                </VerticalStackLayout>
-            </Border>
-
-            <Grid
-                x:Name="GameBoard"
-                RowDefinitions="*,*,*"
-                ColumnDefinitions="*,*,*"
-                RowSpacing="9"
-                ColumnSpacing="9"
-                HeightRequest="330"
-                WidthRequest="330"
-                HorizontalOptions="Center">
-
-                <Button x:Name="Cell00" Grid.Row="0" Grid.Column="0" AutomationId="0,0" Clicked="OnCellClicked" />
-                <Button x:Name="Cell01" Grid.Row="0" Grid.Column="1" AutomationId="0,1" Clicked="OnCellClicked" />
-                <Button x:Name="Cell02" Grid.Row="0" Grid.Column="2" AutomationId="0,2" Clicked="OnCellClicked" />
-
-                <Button x:Name="Cell10" Grid.Row="1" Grid.Column="0" AutomationId="1,0" Clicked="OnCellClicked" />
-                <Button x:Name="Cell11" Grid.Row="1" Grid.Column="1" AutomationId="1,1" Clicked="OnCellClicked" />
-                <Button x:Name="Cell12" Grid.Row="1" Grid.Column="2" AutomationId="1,2" Clicked="OnCellClicked" />
-
-                <Button x:Name="Cell20" Grid.Row="2" Grid.Column="0" AutomationId="2,0" Clicked="OnCellClicked" />
-                <Button x:Name="Cell21" Grid.Row="2" Grid.Column="1" AutomationId="2,1" Clicked="OnCellClicked" />
-                <Button x:Name="Cell22" Grid.Row="2" Grid.Column="2" AutomationId="2,2" Clicked="OnCellClicked" />
-
-            </Grid>
-
-            <Grid
-                ColumnDefinitions="*,*"
-                ColumnSpacing="12">
-
-                <Border
-                    Grid.Column="0"
-                    BackgroundColor="#151E32"
-                    Stroke="#293750"
-                    StrokeShape="RoundRectangle 14"
-                    Padding="12">
-
-                    <VerticalStackLayout Spacing="4">
-                        <Label
-                            Text="YOU"
-                            TextColor="#60A5FA"
-                            FontAttributes="Bold"
-                            HorizontalOptions="Center" />
-                        <Label
-                            Text="X"
-                            FontSize="26"
-                            FontAttributes="Bold"
-                            TextColor="#60A5FA"
-                            HorizontalOptions="Center" />
-                    </VerticalStackLayout>
+                        CharacterSpacing="2"
+                        TextColor="#DDF5FF"
+                        HorizontalTextAlignment="Center" />
                 </Border>
 
-                <Border
-                    Grid.Column="1"
-                    BackgroundColor="#151E32"
-                    Stroke="#293750"
-                    StrokeShape="RoundRectangle 14"
-                    Padding="12">
+                <Grid
+                    ColumnDefinitions="*,*"
+                    ColumnSpacing="12">
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label
-                            Text="COMPUTER"
-                            TextColor="#F472B6"
+                    <Border
+                        Grid.Column="0"
+                        Background="#172B49"
+                        Stroke="#60A5FA"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="12">
+
+                        <VerticalStackLayout Spacing="3">
+                            <Label
+                                Text="YOU"
+                                FontSize="10"
+                                CharacterSpacing="2"
+                                TextColor="#93C5FD"
+                                HorizontalTextAlignment="Center" />
+
+                            <Label
+                                Text="X"
+                                FontSize="27"
+                                FontAttributes="Bold"
+                                TextColor="#60A5FA"
+                                HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border
+                        Grid.Column="1"
+                        Background="#351D36"
+                        Stroke="#F472B6"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="12">
+
+                        <VerticalStackLayout Spacing="3">
+                            <Label
+                                Text="AI"
+                                FontSize="10"
+                                CharacterSpacing="2"
+                                TextColor="#F9A8D4"
+                                HorizontalTextAlignment="Center" />
+
+                            <Label
+                                Text="O"
+                                FontSize="27"
+                                FontAttributes="Bold"
+                                TextColor="#F472B6"
+                                HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Border
+                    Background="#20FFFFFF"
+                    Stroke="#65BDE8"
+                    StrokeThickness="1.5"
+                    StrokeShape="RoundRectangle 24"
+                    Padding="10">
+
+                    <Grid
+                        x:Name="GameBoard"
+                        HeightRequest="330"
+                        RowDefinitions="*,*,*"
+                        ColumnDefinitions="*,*,*"
+                        RowSpacing="8"
+                        ColumnSpacing="8">
+
+                        <Button
+                            x:Name="Cell00"
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            AutomationId="0,0"
+                            Text=""
+                            FontSize="48"
                             FontAttributes="Bold"
-                            HorizontalOptions="Center" />
-                        <Label
-                            Text="O"
-                            FontSize="26"
+                            TextColor="#60A5FA"
+                            BackgroundColor="#251FFFFFF"
+                            BorderColor="#558FC5E8"
+                            BorderWidth="1"
+                            CornerRadius="16"
+                            Clicked="OnCellClicked" />
+
+                        <Button
+                            x:Name="Cell01"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            AutomationId="0,1"
+                            Text=""
+                            FontSize="48"
                             FontAttributes="Bold"
-                            TextColor="#F472B6"
-                            HorizontalOptions="Center" />
-                    </VerticalStackLayout>
+                            TextColor="#60A5FA"
+                            BackgroundColor="#251FFFFFF"
+                            BorderColor="#558FC5E8"
+                            BorderWidth="1"
+                            CornerRadius="16"
+                            Clicked="OnCellClicked" />
+
+                        <Button
+                            x:Name="Cell02"
+                            Grid.Row="0"
+                            Grid.Column="2"
+                            AutomationId="0,2"
+                            Text=""
+                            FontSize="48"
+                            FontAttributes="Bold"
+                            TextColor="#60A5FA"
+                            BackgroundColor="#251FFFFFF"
+                            BorderColor="#558FC5E8"
+                            BorderWidth="1"
+                            CornerRadius="16"
+                            Clicked="OnCellClicked" />
+
+                        <Button
+                            x:Name="Cell10"
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            AutomationId="1,0"
+                            Text=""
+                            FontSize="48"
+                            FontAttributes="Bold"
+                            TextColor="#60A5FA"
+                            BackgroundColor="#251FFFFFF"
+                            BorderColor="#558FC5E8"
+                            BorderWidth="1"
+                            CornerRadius="16"
+                            Clicked="OnCellClicked" />
+
+                        <Button
+                            x:Name="Cell11"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            AutomationId="1,1"
+                            Text=""
+                            FontSize="48"
+                            FontAttributes="Bold"
+                            TextColor="#60A5FA"
+                            BackgroundColor="#251FFFFFF"
+                            BorderColor="#558FC5E8"
+                            BorderWidth="1"
+                            CornerRadius="16"
+                            Clicked="OnCellClicked" />
+
+                        <Button
+                            x:Name="Cell12"
+                            Grid.Row="1"
+                            Grid.Column="2"
+                            AutomationId="1,2"
+                            Text=""
+                            FontSize="48"
+                            FontAttributes="Bold"
+                            TextColor="#60A5FA"
+                            BackgroundColor="#251FFFFFF"
+                            BorderColor="#558FC5E8"
+                            BorderWidth="1"
+                            CornerRadius="16"
+                            Clicked="OnCellClicked" />
+
+                        <Button
+                            x:Name="Cell20"
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            AutomationId="2,0"
+                            Text=""
+                            FontSize="48"
+                            FontAttributes="Bold"
+                            TextColor="#60A5FA"
+                            BackgroundColor="#251FFFFFF"
+                            BorderColor="#558FC5E8"
+                            BorderWidth="1"
+                            CornerRadius="16"
+                            Clicked="OnCellClicked" />
+
+                        <Button
+                            x:Name="Cell21"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            AutomationId="2,1"
+                            Text=""
+                            FontSize="48"
+                            FontAttributes="Bold"
+                            TextColor="#60A5FA"
+                            BackgroundColor="#251FFFFFF"
+                            BorderColor="#558FC5E8"
+                            BorderWidth="1"
+                            CornerRadius="16"
+                            Clicked="OnCellClicked" />
+
+                        <Button
+                            x:Name="Cell22"
+                            Grid.Row="2"
+                            Grid.Column="2"
+                            AutomationId="2,2"
+                            Text=""
+                            FontSize="48"
+                            FontAttributes="Bold"
+                            TextColor="#60A5FA"
+                            BackgroundColor="#251FFFFFF"
+                            BorderColor="#558FC5E8"
+                            BorderWidth="1"
+                            CornerRadius="16"
+                            Clicked="OnCellClicked" />
+
+                    </Grid>
                 </Border>
 
-            </Grid>
+                <Label
+                    Text="X  YOU     •     O  ARTIFICIAL INTELLIGENCE"
+                    FontSize="9"
+                    CharacterSpacing="1"
+                    TextColor="#648BA7"
+                    HorizontalTextAlignment="Center" />
 
+                <Button
+                    x:Name="NewGameButton"
+                    Text="↻   NEW GAME"
+                    FontSize="15"
+                    FontAttributes="Bold"
+                    CharacterSpacing="2"
+                    TextColor="#EAF8FF"
+                    BackgroundColor="#24618A"
+                    BorderColor="#80D8FF"
+                    BorderWidth="1"
+                    CornerRadius="16"
+                    HeightRequest="55"
+                    Clicked="OnNewGameClicked" />
 
-            <Button
-                Text="GAME HISTORY"
-                FontAttributes="Bold"
-                FontSize="14"
-                CharacterSpacing="2"
-                TextColor="#60A5FA"
-                BackgroundColor="#151E32"
-                BorderColor="#293750"
-                BorderWidth="1"
-                CornerRadius="14"
-                HeightRequest="50"
-                Clicked="OnHistoryClicked" />
+                <Button
+                    Text="◷   GAME HISTORY"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    CharacterSpacing="2"
+                    TextColor="#A9DDF5"
+                    BackgroundColor="#1BFFFFFF"
+                    BorderColor="#558FC5E8"
+                    BorderWidth="1"
+                    CornerRadius="16"
+                    HeightRequest="50"
+                    Clicked="OnHistoryClicked" />
 
+                <Button
+                    Text="‹   MAIN MENU"
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    CharacterSpacing="2"
+                    TextColor="#789BB4"
+                    BackgroundColor="Transparent"
+                    HeightRequest="42"
+                    Clicked="OnMainMenuClicked" />
 
-            <Button
-                x:Name="NewGameButton"
-                Text="NEW GAME"
-                FontAttributes="Bold"
-                FontSize="15"
-                CharacterSpacing="2"
-                TextColor="#FFFFFF"
-                BackgroundColor="#2563EB"
-                CornerRadius="14"
-                HeightRequest="55"
-                Clicked="OnNewGameClicked" />
-
-            <Label
-                Text="POWERED BY MINIMAX AI"
-                FontSize="10"
-                CharacterSpacing="2"
-                TextColor="#475569"
-                HorizontalOptions="Center" />
-
-        </VerticalStackLayout>
-    </ScrollView>
-
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentPage>

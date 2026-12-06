@@ -12,14 +12,16 @@ public partial class GamePage : ContentPage
     private readonly Grid _effectLayer = new();
     private readonly AbsoluteLayout _particleLayer = new();
     private readonly Label _effectTitle = new();
+    private readonly Label _effectSubtitle = new();
     private readonly Random _random = new();
+
     private bool _resultEffectShown;
 
-    public GamePage()
+    public GamePage(string difficulty)
     {
         InitializeComponent();
 
-        _viewModel = new GameViewModel();
+        _viewModel = new GameViewModel(difficulty);
         BindingContext = _viewModel;
 
         _buttons = new Button[]
@@ -29,13 +31,7 @@ public partial class GamePage : ContentPage
             Cell20, Cell21, Cell22
         };
 
-        var pageContent = Content;
-
-        var root = new Grid();
-        root.Children.Add(pageContent);
-        root.Children.Add(CreateEffectLayer());
-
-        Content = root;
+        RootGrid.Children.Add(CreateEffectLayer());
 
         RefreshBoard();
     }
@@ -55,12 +51,13 @@ public partial class GamePage : ContentPage
 
         HapticFeedback.Default.Perform(HapticFeedbackType.Click);
 
+        await AnimateCellAsync(button);
+
         RefreshBoard();
 
         if (_viewModel.IsGameOver)
         {
-            await _viewModel.SaveFinishedGameAsync();
-            await ShowResultEffectAsync();
+            await FinishGameAsync();
             return;
         }
 
@@ -71,11 +68,28 @@ public partial class GamePage : ContentPage
             RefreshBoard();
 
             if (_viewModel.IsGameOver)
-            {
-                await _viewModel.SaveFinishedGameAsync();
-                await ShowResultEffectAsync();
-            }
+                await FinishGameAsync();
+            else
+                HapticFeedback.Default.Perform(HapticFeedbackType.Click);
         }
+    }
+
+    private async Task AnimateCellAsync(Button button)
+    {
+        button.Scale = 0.65;
+        button.Opacity = 0.4;
+
+        await Task.WhenAll(
+            button.ScaleTo(1, 220, Easing.SpringOut),
+            button.FadeTo(1, 180)
+        );
+    }
+
+    private async Task FinishGameAsync()
+    {
+        await _viewModel.SaveFinishedGameAsync();
+        RefreshBoard();
+        await ShowResultEffectAsync();
     }
 
     private async void OnNewGameClicked(object? sender, EventArgs e)
@@ -85,15 +99,35 @@ public partial class GamePage : ContentPage
 
         HapticFeedback.Default.Perform(HapticFeedbackType.Click);
 
-        await NewGameButton.ScaleTo(0.95, 70);
-        await NewGameButton.ScaleTo(1, 100);
+        await NewGameButton.ScaleTo(0.94, 70);
+        await NewGameButton.ScaleTo(1, 120);
 
         _resultEffectShown = false;
         _viewModel.NewGame();
 
-        await GameBoard.FadeTo(0.3, 80);
+        await GameBoard.FadeTo(0.25, 100);
+
         RefreshBoard();
+
+        foreach (Button button in _buttons)
+        {
+            button.Scale = 0.85;
+            button.Opacity = 0.5;
+        }
+
         await GameBoard.FadeTo(1, 180);
+
+        List<Task> animations = new();
+
+        foreach (Button button in _buttons)
+        {
+            animations.Add(Task.WhenAll(
+                button.ScaleTo(1, 250, Easing.SpringOut),
+                button.FadeTo(1, 220)
+            ));
+        }
+
+        await Task.WhenAll(animations);
     }
 
     private async void OnHistoryClicked(object? sender, EventArgs e)
@@ -102,6 +136,14 @@ public partial class GamePage : ContentPage
             return;
 
         await Navigation.PushAsync(new HistoryPage());
+    }
+
+    private async void OnMainMenuClicked(object? sender, EventArgs e)
+    {
+        if (_viewModel.IsThinking)
+            return;
+
+        await Navigation.PopToRootAsync();
     }
 
     private void RefreshBoard()
@@ -118,21 +160,27 @@ public partial class GamePage : ContentPage
 
             button.TextColor = cell switch
             {
-                'X' => Color.FromArgb("#60A5FA"),
-                'O' => Color.FromArgb("#F472B6"),
+                'X' => Color.FromArgb("#8BE9FF"),
+                'O' => Color.FromArgb("#F0A5E8"),
                 _ => Color.FromArgb("#94A3B8")
             };
 
             button.BackgroundColor = cell switch
             {
-                'X' => Color.FromArgb("#172B49"),
-                'O' => Color.FromArgb("#351D36"),
-                _ => Color.FromArgb("#151E32")
+                'X' => Color.FromArgb("#253F5B"),
+                'O' => Color.FromArgb("#422B4B"),
+                _ => Color.FromArgb("#252FFFFFF")
             };
 
-            button.BorderColor = Color.FromArgb("#293750");
+            button.BorderColor = cell switch
+            {
+                'X' => Color.FromArgb("#65C9F5"),
+                'O' => Color.FromArgb("#D68BCB"),
+                _ => Color.FromArgb("#558FC5E8")
+            };
+
             button.BorderWidth = 1;
-            button.CornerRadius = 18;
+            button.CornerRadius = 16;
             button.FontSize = 48;
             button.FontAttributes = FontAttributes.Bold;
 
@@ -149,20 +197,30 @@ public partial class GamePage : ContentPage
         _effectLayer.BackgroundColor = Color.FromArgb("#E6081020");
         _effectLayer.IsVisible = false;
         _effectLayer.Opacity = 0;
-        _effectLayer.InputTransparent = false;
 
         _particleLayer.InputTransparent = true;
+        _particleLayer.HorizontalOptions = LayoutOptions.Fill;
+        _particleLayer.VerticalOptions = LayoutOptions.Fill;
 
-        _effectTitle.FontSize = 42;
+        _effectTitle.FontSize = 43;
         _effectTitle.FontAttributes = FontAttributes.Bold;
         _effectTitle.HorizontalOptions = LayoutOptions.Center;
         _effectTitle.VerticalOptions = LayoutOptions.Center;
         _effectTitle.HorizontalTextAlignment = TextAlignment.Center;
-        _effectTitle.VerticalTextAlignment = TextAlignment.Center;
-        _effectTitle.Margin = new Thickness(20);
+        _effectTitle.TextColor = Colors.White;
+        _effectTitle.Margin = new Thickness(18, 0);
+
+        _effectSubtitle.FontSize = 13;
+        _effectSubtitle.CharacterSpacing = 3;
+        _effectSubtitle.TextColor = Color.FromArgb("#B9DDF0");
+        _effectSubtitle.HorizontalOptions = LayoutOptions.Center;
+        _effectSubtitle.VerticalOptions = LayoutOptions.Center;
+        _effectSubtitle.HorizontalTextAlignment = TextAlignment.Center;
+        _effectSubtitle.Margin = new Thickness(20, 85, 20, 0);
 
         _effectLayer.Children.Add(_particleLayer);
         _effectLayer.Children.Add(_effectTitle);
+        _effectLayer.Children.Add(_effectSubtitle);
 
         return _effectLayer;
     }
@@ -182,30 +240,47 @@ public partial class GamePage : ContentPage
             "VICTORY!",
             "LEGENDARY!",
             "UNSTOPPABLE!",
-            "YOU ARE THE CHAMPION!"
+            "ICE COLD!",
+            "CHAMPION!"
         };
 
         string[] defeatMessages =
         {
             "DEFEAT...",
             "GAME OVER",
-            "NOT THIS TIME...",
-            "THE AI WINS..."
+            "FROZEN...",
+            "NOT THIS TIME..."
+        };
+
+        string[] victorySubtitles =
+        {
+            "YOU CONQUERED THE BOARD",
+            "A PERFECT PERFORMANCE",
+            "THE CROWN IS YOURS",
+            "ABSOLUTE DOMINATION"
+        };
+
+        string[] defeatSubtitles =
+        {
+            "THE AI WAS STRONGER",
+            "THE COLD NEVER FORGIVES",
+            "TIME TO TRY AGAIN",
+            "YOUR REVENGE STARTS NOW"
         };
 
         string[] victoryEmojis =
         {
-            "🎉", "🎊", "✨", "⭐", "🏆", "🔥"
+            "🎉", "🎊", "✨", "⭐", "🏆", "❄️", "💎"
         };
 
         string[] defeatEmojis =
         {
-            "💧", "💔", "🥀", "😢", "🌧️"
+            "💧", "💔", "🥀", "😢", "🌧️", "❄️"
         };
 
         string[] drawEmojis =
         {
-            "⭐", "✨", "⚡", "🌟"
+            "⭐", "✨", "⚡", "🌟", "❄️"
         };
 
         _effectTitle.Text = won
@@ -214,24 +289,41 @@ public partial class GamePage : ContentPage
                 ? defeatMessages[_random.Next(defeatMessages.Length)]
                 : "DRAW!";
 
-        _effectTitle.TextColor = won
-            ? Color.FromArgb("#FACC15")
+        _effectSubtitle.Text = won
+            ? victorySubtitles[_random.Next(victorySubtitles.Length)]
             : lost
-                ? Color.FromArgb("#94A3B8")
-                : Color.FromArgb("#60A5FA");
+                ? defeatSubtitles[_random.Next(defeatSubtitles.Length)]
+                : "NEITHER PLAYER BACKED DOWN";
 
-        _effectTitle.Scale = 0.3;
-        _effectTitle.Rotation = _random.Next(-8, 9);
+        _effectTitle.TextColor = won
+            ? Color.FromArgb("#FFE88A")
+            : lost
+                ? Color.FromArgb("#A9B8C8")
+                : Color.FromArgb("#8BE9FF");
+
+        _effectTitle.Scale = 0.2;
+        _effectTitle.Rotation = _random.Next(-7, 8);
         _effectTitle.Opacity = 1;
+
+        _effectSubtitle.Opacity = 0;
+        _effectSubtitle.TranslationY = 20;
 
         _particleLayer.Children.Clear();
         _effectLayer.IsVisible = true;
 
-        await _effectLayer.FadeTo(1, 250);
-        await _effectTitle.ScaleTo(1.2, 350, Easing.SpringOut);
-        await _effectTitle.ScaleTo(1, 150);
+        await Task.Delay(50);
 
-        int particleCount = won ? 45 : lost ? 28 : 20;
+        await _effectLayer.FadeTo(1, 250);
+
+        await Task.WhenAll(
+            _effectTitle.ScaleTo(1.15, 450, Easing.SpringOut),
+            _effectSubtitle.FadeTo(1, 500),
+            _effectSubtitle.TranslateTo(0, 0, 500, Easing.CubicOut)
+        );
+
+        await _effectTitle.ScaleTo(1, 160);
+
+        int particleCount = won ? 55 : lost ? 30 : 35;
 
         string[] emojis = won
             ? victoryEmojis
@@ -246,13 +338,13 @@ public partial class GamePage : ContentPage
             Label particle = new()
             {
                 Text = emojis[_random.Next(emojis.Length)],
-                FontSize = _random.Next(20, 39),
+                FontSize = _random.Next(18, 39),
                 HorizontalTextAlignment = TextAlignment.Center,
                 VerticalTextAlignment = TextAlignment.Center
             };
 
-            double x = _random.Next(0, Math.Max(1, (int)Width - 40));
-            double y = _random.Next(-100, Math.Max(1, (int)Height));
+            double x = _random.Next(0, Math.Max(1, (int)_effectLayer.Width - 40));
+            double y = _random.Next(-100, Math.Max(1, (int)_effectLayer.Height));
 
             AbsoluteLayout.SetLayoutBounds(
                 particle,
@@ -269,8 +361,8 @@ public partial class GamePage : ContentPage
 
         await Task.WhenAll(animations);
 
-        await Task.Delay(500);
-        await _effectLayer.FadeTo(0, 400);
+        await Task.Delay(650);
+        await _effectLayer.FadeTo(0, 450);
 
         _effectLayer.IsVisible = false;
         _particleLayer.Children.Clear();
@@ -278,11 +370,11 @@ public partial class GamePage : ContentPage
 
     private async Task AnimateParticleAsync(Label particle)
     {
-        await Task.Delay(_random.Next(0, 500));
+        await Task.Delay(_random.Next(0, 650));
 
         double distance = _random.Next(250, 750);
         double rotation = _random.Next(-360, 361);
-        uint duration = (uint)_random.Next(1200, 2600);
+        uint duration = (uint)_random.Next(1300, 2700);
 
         await Task.WhenAll(
             particle.TranslateTo(0, distance, duration, Easing.CubicIn),
