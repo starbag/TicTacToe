@@ -15,7 +15,108 @@ public partial class GamePage : ContentPage
     private readonly Label _effectSubtitle = new();
     private readonly Random _random = new();
 
+    private ThemePalette _theme = Frost;
     private bool _resultEffectShown;
+
+    private sealed record ThemePalette(
+        Color BackgroundStart,
+        Color BackgroundMiddle,
+        Color BackgroundEnd,
+        Color Glow,
+        Color Accent,
+        Color Text,
+        Color SecondaryText,
+        Color BoardBackground,
+        Color EmptyCell,
+        Color XColor,
+        Color OColor,
+        Color XBackground,
+        Color OBackground,
+        Color StatusBackground,
+        Color Overlay,
+        Color Victory,
+        Color Defeat,
+        Color Draw);
+
+    private static readonly ThemePalette Frost = new(
+        Color.FromArgb("#07111F"),
+        Color.FromArgb("#10263D"),
+        Color.FromArgb("#080F1D"),
+        Color.FromArgb("#1B6C9C"),
+        Color.FromArgb("#8BE9FF"),
+        Color.FromArgb("#EAF8FF"),
+        Color.FromArgb("#78BBD9"),
+        Color.FromArgb("#20FFFFFF"),
+        Color.FromArgb("#252B40"),
+        Color.FromArgb("#8BE9FF"),
+        Color.FromArgb("#F0A5E8"),
+        Color.FromArgb("#253F5B"),
+        Color.FromArgb("#422B4B"),
+        Color.FromArgb("#1BFFFFFF"),
+        Color.FromArgb("#E6081020"),
+        Color.FromArgb("#FFE88A"),
+        Color.FromArgb("#A9B8C8"),
+        Color.FromArgb("#8BE9FF"));
+
+    private static readonly ThemePalette Miami = new(
+        Color.FromArgb("#2B0712"),
+        Color.FromArgb("#8F1D2C"),
+        Color.FromArgb("#E85D3F"),
+        Color.FromArgb("#FF6B4A"),
+        Color.FromArgb("#FF9A76"),
+        Color.FromArgb("#FFF1E8"),
+        Color.FromArgb("#F7B9A5"),
+        Color.FromArgb("#38202A"),
+        Color.FromArgb("#47232B"),
+        Color.FromArgb("#FFD166"),
+        Color.FromArgb("#FF8A80"),
+        Color.FromArgb("#59402F"),
+        Color.FromArgb("#54252D"),
+        Color.FromArgb("#42202A"),
+        Color.FromArgb("#E62B0712"),
+        Color.FromArgb("#FFE29A"),
+        Color.FromArgb("#E8A6A0"),
+        Color.FromArgb("#FFB07C"));
+
+    private static readonly ThemePalette Autumn = new(
+        Color.FromArgb("#1D100B"),
+        Color.FromArgb("#45251A"),
+        Color.FromArgb("#17100D"),
+        Color.FromArgb("#C65D25"),
+        Color.FromArgb("#E6A15F"),
+        Color.FromArgb("#FFF0D8"),
+        Color.FromArgb("#DDA36F"),
+        Color.FromArgb("#33251D"),
+        Color.FromArgb("#38271F"),
+        Color.FromArgb("#FFD08A"),
+        Color.FromArgb("#E58A62"),
+        Color.FromArgb("#4A3525"),
+        Color.FromArgb("#4B2925"),
+        Color.FromArgb("#302018"),
+        Color.FromArgb("#E61D100B"),
+        Color.FromArgb("#FFE08A"),
+        Color.FromArgb("#C99A7B"),
+        Color.FromArgb("#E6A15F"));
+
+    private static readonly ThemePalette Spring = new(
+        Color.FromArgb("#101D19"),
+        Color.FromArgb("#203B32"),
+        Color.FromArgb("#18202D"),
+        Color.FromArgb("#8BCF9A"),
+        Color.FromArgb("#A5D6A7"),
+        Color.FromArgb("#E9FFEC"),
+        Color.FromArgb("#A9D7B5"),
+        Color.FromArgb("#203A32"),
+        Color.FromArgb("#293B35"),
+        Color.FromArgb("#B7E3B8"),
+        Color.FromArgb("#E8A6C8"),
+        Color.FromArgb("#294B3A"),
+        Color.FromArgb("#493044"),
+        Color.FromArgb("#24352D"),
+        Color.FromArgb("#E6101D19"),
+        Color.FromArgb("#F5D98B"),
+        Color.FromArgb("#B6C9B9"),
+        Color.FromArgb("#A5D6A7"));
 
     public GamePage(string difficulty)
     {
@@ -31,9 +132,62 @@ public partial class GamePage : ContentPage
             Cell20, Cell21, Cell22
         };
 
+        string selectedTheme = Preferences.Get("MenuTheme", "Frost");
+
+        _theme = selectedTheme switch
+        {
+            "Miami" => Miami,
+            "Autumn" => Autumn,
+            "Spring" => Spring,
+            _ => Frost
+        };
+
+        ApplyTheme();
+
         RootGrid.Children.Add(CreateEffectLayer());
 
         RefreshBoard();
+    }
+
+    private void ApplyTheme()
+    {
+        RootGrid.Background = new LinearGradientBrush(
+            new GradientStopCollection
+            {
+                new(_theme.BackgroundStart, 0),
+                new(_theme.BackgroundMiddle, 0.5f),
+                new(_theme.BackgroundEnd, 1)
+            },
+            new Point(0, 0),
+            new Point(1, 1));
+
+        GameGlow.Fill = _theme.Glow;
+
+        GameTitleLabel.TextColor = _theme.Text;
+        DifficultyLabel.TextColor = _theme.SecondaryText;
+
+        StatusBorder.Background = new SolidColorBrush(_theme.StatusBackground);
+        StatusBorder.Stroke = _theme.Accent;
+        StatusLabel.TextColor = _theme.Text;
+
+        BoardBorder.Background = new SolidColorBrush(_theme.BoardBackground);
+        BoardBorder.Stroke = _theme.Accent;
+
+        PlayerXBorder.Background = new SolidColorBrush(_theme.XBackground);
+        PlayerXBorder.Stroke = _theme.XColor;
+
+        PlayerOBorder.Background = new SolidColorBrush(_theme.OBackground);
+        PlayerOBorder.Stroke = _theme.OColor;
+
+        NewGameButton.BackgroundColor = _theme.Accent.WithAlpha(0.35f);
+        NewGameButton.BorderColor = _theme.Accent;
+        NewGameButton.TextColor = _theme.Text;
+
+        HistoryButton.BackgroundColor = _theme.StatusBackground;
+        HistoryButton.BorderColor = _theme.Accent.WithAlpha(0.65f);
+        HistoryButton.TextColor = _theme.SecondaryText;
+
+        MainMenuButton.TextColor = _theme.SecondaryText;
     }
 
     private async void OnCellClicked(object? sender, EventArgs e)
@@ -143,7 +297,8 @@ public partial class GamePage : ContentPage
         if (_viewModel.IsThinking)
             return;
 
-        await Navigation.PopToRootAsync();
+        if (Navigation.NavigationStack.Count > 1)
+            await Navigation.PopToRootAsync();
     }
 
     private void RefreshBoard()
@@ -160,23 +315,23 @@ public partial class GamePage : ContentPage
 
             button.TextColor = cell switch
             {
-                'X' => Color.FromArgb("#8BE9FF"),
-                'O' => Color.FromArgb("#F0A5E8"),
-                _ => Color.FromArgb("#94A3B8")
+                'X' => _theme.XColor,
+                'O' => _theme.OColor,
+                _ => _theme.SecondaryText
             };
 
             button.BackgroundColor = cell switch
             {
-                'X' => Color.FromArgb("#253F5B"),
-                'O' => Color.FromArgb("#422B4B"),
-                _ => Color.FromArgb("#252FFFFFF")
+                'X' => _theme.XBackground,
+                'O' => _theme.OBackground,
+                _ => _theme.EmptyCell
             };
 
             button.BorderColor = cell switch
             {
-                'X' => Color.FromArgb("#65C9F5"),
-                'O' => Color.FromArgb("#D68BCB"),
-                _ => Color.FromArgb("#558FC5E8")
+                'X' => _theme.XColor,
+                'O' => _theme.OColor,
+                _ => _theme.Accent.WithAlpha(0.55f)
             };
 
             button.BorderWidth = 1;
@@ -194,7 +349,7 @@ public partial class GamePage : ContentPage
 
     private Grid CreateEffectLayer()
     {
-        _effectLayer.BackgroundColor = Color.FromArgb("#E6081020");
+        _effectLayer.BackgroundColor = _theme.Overlay;
         _effectLayer.IsVisible = false;
         _effectLayer.Opacity = 0;
 
@@ -207,12 +362,12 @@ public partial class GamePage : ContentPage
         _effectTitle.HorizontalOptions = LayoutOptions.Center;
         _effectTitle.VerticalOptions = LayoutOptions.Center;
         _effectTitle.HorizontalTextAlignment = TextAlignment.Center;
-        _effectTitle.TextColor = Colors.White;
+        _effectTitle.TextColor = _theme.Victory;
         _effectTitle.Margin = new Thickness(18, 0);
 
         _effectSubtitle.FontSize = 13;
         _effectSubtitle.CharacterSpacing = 3;
-        _effectSubtitle.TextColor = Color.FromArgb("#B9DDF0");
+        _effectSubtitle.TextColor = _theme.Text;
         _effectSubtitle.HorizontalOptions = LayoutOptions.Center;
         _effectSubtitle.VerticalOptions = LayoutOptions.Center;
         _effectSubtitle.HorizontalTextAlignment = TextAlignment.Center;
@@ -240,7 +395,6 @@ public partial class GamePage : ContentPage
             "VICTORY!",
             "LEGENDARY!",
             "UNSTOPPABLE!",
-            "ICE COLD!",
             "CHAMPION!"
         };
 
@@ -248,7 +402,6 @@ public partial class GamePage : ContentPage
         {
             "DEFEAT...",
             "GAME OVER",
-            "FROZEN...",
             "NOT THIS TIME..."
         };
 
@@ -263,24 +416,23 @@ public partial class GamePage : ContentPage
         string[] defeatSubtitles =
         {
             "THE AI WAS STRONGER",
-            "THE COLD NEVER FORGIVES",
             "TIME TO TRY AGAIN",
             "YOUR REVENGE STARTS NOW"
         };
 
         string[] victoryEmojis =
         {
-            "🎉", "🎊", "✨", "⭐", "🏆", "❄️", "💎"
+            "🎉", "🎊", "✨", "⭐", "🏆", "💎"
         };
 
         string[] defeatEmojis =
         {
-            "💧", "💔", "🥀", "😢", "🌧️", "❄️"
+            "💧", "💔", "🥀", "😢", "🌧️"
         };
 
         string[] drawEmojis =
         {
-            "⭐", "✨", "⚡", "🌟", "❄️"
+            "⭐", "✨", "⚡", "🌟"
         };
 
         _effectTitle.Text = won
@@ -296,11 +448,14 @@ public partial class GamePage : ContentPage
                 : "NEITHER PLAYER BACKED DOWN";
 
         _effectTitle.TextColor = won
-            ? Color.FromArgb("#FFE88A")
+            ? _theme.Victory
             : lost
-                ? Color.FromArgb("#A9B8C8")
-                : Color.FromArgb("#8BE9FF");
+                ? _theme.Defeat
+                : _theme.Draw;
 
+        _effectSubtitle.TextColor = _theme.Text;
+
+        _effectLayer.BackgroundColor = _theme.Overlay;
         _effectTitle.Scale = 0.2;
         _effectTitle.Rotation = _random.Next(-7, 8);
         _effectTitle.Opacity = 1;
@@ -312,7 +467,6 @@ public partial class GamePage : ContentPage
         _effectLayer.IsVisible = true;
 
         await Task.Delay(50);
-
         await _effectLayer.FadeTo(1, 250);
 
         await Task.WhenAll(
