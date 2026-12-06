@@ -1,15 +1,55 @@
 <?xml version="1.0" encoding="utf-8" ?>
-
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Class="TicTacToe.Views.GamePage">
+    x:Class="TicTacToe.Views.GamePage"
+    Title="Tic Tac Toe">
 
-    <VerticalStackLayout>
+    <VerticalStackLayout
+        Padding="25"
+        Spacing="20"
+        VerticalOptions="Center">
+
         <Label
-            Text="Tic Tac Toe"
+            Text="TIC TAC TOE"
             FontSize="32"
+            FontAttributes="Bold"
             HorizontalOptions="Center" />
+
+        <Label
+            Text="{Binding Status}"
+            FontSize="20"
+            HorizontalOptions="Center" />
+
+        <Grid
+            RowDefinitions="*,*,*"
+            ColumnDefinitions="*,*,*"
+            RowSpacing="5"
+            ColumnSpacing="5"
+            HeightRequest="300"
+            WidthRequest="300"
+            HorizontalOptions="Center">
+
+            <Button x:Name="Cell00" Grid.Row="0" Grid.Column="0" AutomationId="0,0" Clicked="OnCellClicked" FontSize="45" />
+            <Button x:Name="Cell01" Grid.Row="0" Grid.Column="1" AutomationId="0,1" Clicked="OnCellClicked" FontSize="45" />
+            <Button x:Name="Cell02" Grid.Row="0" Grid.Column="2" AutomationId="0,2" Clicked="OnCellClicked" FontSize="45" />
+
+            <Button x:Name="Cell10" Grid.Row="1" Grid.Column="0" AutomationId="1,0" Clicked="OnCellClicked" FontSize="45" />
+            <Button x:Name="Cell11" Grid.Row="1" Grid.Column="1" AutomationId="1,1" Clicked="OnCellClicked" FontSize="45" />
+            <Button x:Name="Cell12" Grid.Row="1" Grid.Column="2" AutomationId="1,2" Clicked="OnCellClicked" FontSize="45" />
+
+            <Button x:Name="Cell20" Grid.Row="2" Grid.Column="0" AutomationId="2,0" Clicked="OnCellClicked" FontSize="45" />
+            <Button x:Name="Cell21" Grid.Row="2" Grid.Column="1" AutomationId="2,1" Clicked="OnCellClicked" FontSize="45" />
+            <Button x:Name="Cell22" Grid.Row="2" Grid.Column="2" AutomationId="2,2" Clicked="OnCellClicked" FontSize="45" />
+
+        </Grid>
+
+        <Button
+            Text="New Game"
+            Clicked="OnNewGameClicked"
+            HorizontalOptions="Center"
+            WidthRequest="200" />
+
     </VerticalStackLayout>
 
 </ContentPage>
