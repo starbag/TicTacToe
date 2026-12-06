@@ -10,9 +10,12 @@ public class GameViewModel : INotifyPropertyChanged
 {
     private readonly Game _game;
     private readonly AIService _aiService;
+    private readonly DatabaseService _databaseService;
 
     private string _status = "Your turn";
     private bool _isThinking;
+    private int _moveCount;
+    private bool _gameSaved;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -42,6 +45,7 @@ public class GameViewModel : INotifyPropertyChanged
     {
         _game = new Game();
         _aiService = new AIService();
+        _databaseService = new DatabaseService();
     }
 
     public bool MakePlayerMove(int row, int col)
@@ -51,6 +55,8 @@ public class GameViewModel : INotifyPropertyChanged
 
         if (!_game.MakeMove(row, col))
             return false;
+
+        _moveCount++;
 
         OnPropertyChanged(nameof(IsGameOver));
 
@@ -76,12 +82,44 @@ public class GameViewModel : INotifyPropertyChanged
         var move = _aiService.GetBestMove(_game);
 
         if (move.Row >= 0 && move.Col >= 0)
+        {
             _game.MakeMove(move.Row, move.Col);
+            _moveCount++;
+        }
 
         IsThinking = false;
 
         OnPropertyChanged(nameof(IsGameOver));
         UpdateStatus();
+    }
+
+    public async Task SaveFinishedGameAsync()
+    {
+        if (!_game.IsGameOver || _gameSaved)
+            return;
+
+        _gameSaved = true;
+
+        string result = _game.Winner switch
+        {
+            'X' => "You won",
+            'O' => "AI won",
+            _ => "Draw"
+        };
+
+        var history = new GameHistory
+        {
+            Result = result,
+            PlayedAt = DateTime.Now,
+            Moves = _moveCount
+        };
+
+        await _databaseService.AddGameAsync(history);
+    }
+
+    public Task<List<GameHistory>> GetHistoryAsync()
+    {
+        return _databaseService.GetGamesAsync();
     }
 
     public char GetCell(int row, int col)
@@ -92,6 +130,8 @@ public class GameViewModel : INotifyPropertyChanged
     public void NewGame()
     {
         _game.Reset();
+        _moveCount = 0;
+        _gameSaved = false;
         IsThinking = false;
         Status = "Your turn";
 

@@ -43,10 +43,20 @@ public partial class GamePage : ContentPage
 
         RefreshBoard();
 
+        if (_viewModel.IsGameOver)
+        {
+            await _viewModel.SaveFinishedGameAsync();
+            return;
+        }
+
         if (_viewModel.IsThinking)
         {
             await _viewModel.MakeAIMoveAsync();
+
             RefreshBoard();
+
+            if (_viewModel.IsGameOver)
+                await _viewModel.SaveFinishedGameAsync();
         }
     }
 
