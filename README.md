@@ -2,7 +2,7 @@
 
 A modern Tic-Tac-Toe game built with **C# and .NET MAUI**.
 
-Experience the classic game with an intelligent AI opponent, multiple difficulty levels, customizable visual themes, animated interactions, and locally stored game history.
+Experience the classic game with an AI opponent, multiple difficulty levels, customizable visual themes, animated interactions, and locally stored game history.
 
 ## Download
 
@@ -46,14 +46,124 @@ Experience the classic game with an intelligent AI opponent, multiple difficulty
 - **Animated Interface** – smooth transitions, button animations, and interactive effects.
 - **Cinematic Introduction** – animated intro when launching the application.
 - **Responsive Layout** – interface designed to adapt to different window sizes.
-- **Haptic Feedback** – tactile feedback during supported interactions.
+- **Haptic Feedback** – tactile feedback on supported devices.
 
 ## Technologies
 
 | Technology | Purpose |
 |---|---|
 | C# | Application logic |
-| .NET MAUI | Cross-platform application framework |
+| .NET MAUI | Application framework |
 | XAML | User interface |
 | SQLite | Local data storage |
-|
+| Minimax | AI decision-making algorithm |
+
+## Architecture
+
+The application follows the MVVM (Model-View-ViewModel) architectural pattern.
+
+- **Models** – represent game data and core game logic.
+- **Views** – define the user interface using XAML.
+- **ViewModels** – connect application data with the user interface.
+- **Services** – handle AI decision-making and database operations.
+
+## AI Implementation – Minimax Algorithm
+
+The AI opponent uses the **Minimax algorithm**, a decision-making algorithm commonly used in two-player games with alternating turns and opposing objectives.
+
+Minimax explores possible future game states and evaluates the outcomes of available moves. Its goal is to select a move that gives the AI the best possible result, assuming that the human player also makes optimal decisions.
+
+### How Minimax Works
+
+The algorithm follows several steps:
+
+1. **Generate possible moves** – examine all available empty cells on the board.
+2. **Simulate moves** – temporarily place a symbol in a selected cell.
+3. **Evaluate game states** – check whether a move leads to a win, loss, or draw.
+4. **Explore future moves** – recursively examine the possible responses of both players.
+5. **Choose the best move** – select the move with the highest score for the AI.
+
+### Scoring System
+
+A typical Minimax evaluation assigns scores to terminal game states:
+
+| Outcome | Score |
+|---|---:|
+| AI wins | +10 |
+| Draw | 0 |
+| Human player wins | -10 |
+
+The AI attempts to maximize the score, while the human player's simulated moves attempt to minimize it.
+
+### Maximizing and Minimizing
+
+The algorithm alternates between two types of turns:
+
+- **Maximizing turn** – the AI chooses the move with the highest available score.
+- **Minimizing turn** – the simulated human player chooses the move with the lowest available score.
+
+This process continues until a terminal game state is reached.
+
+### Why Minimax?
+
+Tic-Tac-Toe has a relatively small number of possible game states, making it suitable for exhaustive search.
+
+By evaluating possible outcomes, Minimax can find optimal moves and avoid decisions that lead to an unfavorable result when the algorithm is implemented with correct terminal-state evaluation.
+
+## Data Storage
+
+Game history is stored locally using SQLite.
+
+Each completed match records:
+
+- Game result
+- Date and time
+- Number of moves
+
+The database is stored locally on the user's device.
+
+## Getting Started
+
+### Prerequisites
+
+- Visual Studio 2022 or newer
+- .NET 10 SDK
+- .NET MAUI workload
+
+### Installation
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/starbag/TicTacToe.git
+```
+
+2. Open the solution in Visual Studio.
+3. Restore the NuGet packages.
+4. Select the Windows Machine target.
+5. Build and run the application.
+
+## Testing
+
+Automated unit tests are planned to improve reliability and verify the application's core functionality.
+
+### Planned Unit Tests
+
+#### Game Logic
+
+- [ ] Verify that a player can make a move in an empty cell.
+- [ ] Verify that a player cannot occupy an already occupied cell.
+- [ ] Verify that moves outside the board boundaries are rejected.
+- [ ] Verify that the current player changes after a valid move.
+- [ ] Verify that the game detects horizontal wins.
+- [ ] Verify that the game detects vertical wins.
+- [ ] Verify that the game detects diagonal wins.
+- [ ] Verify that the game correctly identifies a draw.
+- [ ] Verify that no additional moves are allowed after the game ends.
+- [ ] Verify that resetting the game restores the initial board state.
+
+#### AI Service
+
+- [ ] Verify that the AI selects an available cell.
+- [ ] Verify that the AI takes a winning move when one is available.
+- [ ] Verify that the AI blocks an
