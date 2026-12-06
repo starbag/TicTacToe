@@ -11,19 +11,32 @@ public class GameViewModel : INotifyPropertyChanged
     private readonly Game _game;
     private readonly AIService _aiService;
 
-    private string _status = "Your turn (X)";
+    private string _status = "Your turn";
+    private bool _isThinking;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public string Status
     {
         get => _status;
-        set
+        private set
         {
             _status = value;
             OnPropertyChanged();
         }
     }
+
+    public bool IsThinking
+    {
+        get => _isThinking;
+        private set
+        {
+            _isThinking = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool IsGameOver => _game.IsGameOver;
 
     public GameViewModel()
     {
@@ -31,10 +44,12 @@ public class GameViewModel : INotifyPropertyChanged
         _aiService = new AIService();
     }
 
-    public void MakeMove(int row, int col)
+    public async Task MakeMoveAsync(int row, int col)
     {
-        if (!_game.MakeMove(row, col))
+        if (IsThinking || !_game.MakeMove(row, col))
             return;
+
+        OnPropertyChanged(nameof(IsGameOver));
 
         if (_game.IsGameOver)
         {
@@ -42,11 +57,24 @@ public class GameViewModel : INotifyPropertyChanged
             return;
         }
 
-        var move = _aiService.GetBestMove(_game);
+        IsThinking = true;
+        Status = "AI is thinking...";
 
-        _game.MakeMove(move.Row, move.Col);
+        try
+        {
+            await Task.Delay(550);
 
-        UpdateStatus();
+            var move = _aiService.GetBestMove(_game);
+
+            if (move.Row >= 0 && move.Col >= 0)
+                _game.MakeMove(move.Row, move.Col);
+        }
+        finally
+        {
+            IsThinking = false;
+            OnPropertyChanged(nameof(IsGameOver));
+            UpdateStatus();
+        }
     }
 
     public char GetCell(int row, int col)
@@ -57,18 +85,21 @@ public class GameViewModel : INotifyPropertyChanged
     public void NewGame()
     {
         _game.Reset();
-        Status = "Your turn (X)";
-        OnPropertyChanged(nameof(Status));
+        IsThinking = false;
+        Status = "Your turn";
+        OnPropertyChanged(nameof(IsGameOver));
     }
 
     private void UpdateStatus()
     {
-        if (_game.Winner != '\0')
-            Status = $"{_game.Winner} wins!";
+        if (_game.Winner == 'X')
+            Status = "You win!";
+        else if (_game.Winner == 'O')
+            Status = "AI wins!";
         else if (_game.IsGameOver)
-            Status = "Draw!";
+            Status = "It's a draw!";
         else
-            Status = "Your turn (X)";
+            Status = "Your turn";
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
