@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.Maui.Devices;
 using TicTacToe.ViewModels;
 
 namespace TicTacToe.Views;
@@ -17,38 +18,46 @@ public partial class GamePage : ContentPage
 
         _buttons = new Button[]
         {
-            GetButton(0, 0), GetButton(0, 1), GetButton(0, 2),
-            GetButton(1, 0), GetButton(1, 1), GetButton(1, 2),
-            GetButton(2, 0), GetButton(2, 1), GetButton(2, 2)
+            Cell00, Cell01, Cell02,
+            Cell10, Cell11, Cell12,
+            Cell20, Cell21, Cell22
         };
 
         RefreshBoard();
     }
 
-    private Button GetButton(int row, int col)
+    private async void OnCellClicked(object? sender, EventArgs e)
     {
-        return this.FindByName<Button>($"Cell{row}{col}")!;
-    }
-
-    private void OnCellClicked(object? sender, EventArgs e)
-    {
-        if (sender is not Button button)
+        if (sender is not Button button || !button.IsEnabled)
             return;
+
+        HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+
+        await button.ScaleTo(0.92, 60);
+        await button.ScaleTo(1, 100);
 
         string[] coordinates = button.AutomationId.Split(',');
 
         int row = int.Parse(coordinates[0]);
         int col = int.Parse(coordinates[1]);
 
-        _viewModel.MakeMove(row, col);
+        await _viewModel.MakeMoveAsync(row, col);
 
         RefreshBoard();
     }
 
-    private void OnNewGameClicked(object? sender, EventArgs e)
+    private async void OnNewGameClicked(object? sender, EventArgs e)
     {
+        await NewGameButton.ScaleTo(0.95, 70);
+        await NewGameButton.ScaleTo(1, 100);
+
+        HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+
         _viewModel.NewGame();
+
+        await GameBoard.FadeTo(0.3, 80);
         RefreshBoard();
+        await GameBoard.FadeTo(1, 180);
     }
 
     private void RefreshBoard()
@@ -60,7 +69,35 @@ public partial class GamePage : ContentPage
 
             char cell = _viewModel.GetCell(row, col);
 
-            _buttons[i].Text = cell == '\0' ? "" : cell.ToString();
+            Button button = _buttons[i];
+
+            button.Text = cell == '\0' ? "" : cell.ToString();
+
+            button.TextColor = cell switch
+            {
+                'X' => Color.FromArgb("#60A5FA"),
+                'O' => Color.FromArgb("#F472B6"),
+                _ => Color.FromArgb("#94A3B8")
+            };
+
+            button.BackgroundColor = cell switch
+            {
+                'X' => Color.FromArgb("#172B49"),
+                'O' => Color.FromArgb("#351D36"),
+                _ => Color.FromArgb("#151E32")
+            };
+
+            button.BorderColor = Color.FromArgb("#293750");
+            button.BorderWidth = 1;
+            button.CornerRadius = 18;
+            button.FontSize = 48;
+            button.FontAttributes = FontAttributes.Bold;
+
+            button.IsEnabled = cell == '\0'
+                && !_viewModel.IsThinking
+                && !_viewModel.IsGameOver;
         }
+
+        NewGameButton.IsEnabled = !_viewModel.IsThinking;
     }
 }
