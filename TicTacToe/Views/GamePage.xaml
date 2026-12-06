@@ -4,6 +4,7 @@
     x:Class="TicTacToe.Views.GamePage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:TicTacToe.Controls"
     NavigationPage.HasNavigationBar="False"
     BackgroundColor="#07111F">
 
@@ -393,7 +394,10 @@
             </VerticalStackLayout>
 
         </ScrollView>
-
+        
+        <controls:SlimeMusicPlayer
+            x:Name="MusicPlayer"
+            ZIndex="20" />
     </Grid>
 
 </ContentPage>
