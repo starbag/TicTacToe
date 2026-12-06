@@ -31,27 +31,34 @@ public partial class GamePage : ContentPage
         if (sender is not Button button || !button.IsEnabled)
             return;
 
-        HapticFeedback.Default.Perform(HapticFeedbackType.Click);
-
-        await button.ScaleTo(0.92, 60);
-        await button.ScaleTo(1, 100);
-
         string[] coordinates = button.AutomationId.Split(',');
 
         int row = int.Parse(coordinates[0]);
         int col = int.Parse(coordinates[1]);
 
-        await _viewModel.MakeMoveAsync(row, col);
+        if (!_viewModel.MakePlayerMove(row, col))
+            return;
+
+        HapticFeedback.Default.Perform(HapticFeedbackType.Click);
 
         RefreshBoard();
+
+        if (_viewModel.IsThinking)
+        {
+            await _viewModel.MakeAIMoveAsync();
+            RefreshBoard();
+        }
     }
 
     private async void OnNewGameClicked(object? sender, EventArgs e)
     {
-        await NewGameButton.ScaleTo(0.95, 70);
-        await NewGameButton.ScaleTo(1, 100);
+        if (_viewModel.IsThinking)
+            return;
 
         HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+
+        await NewGameButton.ScaleTo(0.95, 70);
+        await NewGameButton.ScaleTo(1, 100);
 
         _viewModel.NewGame();
 

@@ -44,37 +44,44 @@ public class GameViewModel : INotifyPropertyChanged
         _aiService = new AIService();
     }
 
-    public async Task MakeMoveAsync(int row, int col)
+    public bool MakePlayerMove(int row, int col)
     {
-        if (IsThinking || !_game.MakeMove(row, col))
-            return;
+        if (IsThinking || _game.IsGameOver)
+            return false;
+
+        if (!_game.MakeMove(row, col))
+            return false;
 
         OnPropertyChanged(nameof(IsGameOver));
 
         if (_game.IsGameOver)
         {
             UpdateStatus();
-            return;
+            return true;
         }
 
         IsThinking = true;
         Status = "AI is thinking...";
 
-        try
-        {
-            await Task.Delay(550);
+        return true;
+    }
 
-            var move = _aiService.GetBestMove(_game);
+    public async Task MakeAIMoveAsync()
+    {
+        if (!IsThinking || _game.IsGameOver)
+            return;
 
-            if (move.Row >= 0 && move.Col >= 0)
-                _game.MakeMove(move.Row, move.Col);
-        }
-        finally
-        {
-            IsThinking = false;
-            OnPropertyChanged(nameof(IsGameOver));
-            UpdateStatus();
-        }
+        await Task.Delay(550);
+
+        var move = _aiService.GetBestMove(_game);
+
+        if (move.Row >= 0 && move.Col >= 0)
+            _game.MakeMove(move.Row, move.Col);
+
+        IsThinking = false;
+
+        OnPropertyChanged(nameof(IsGameOver));
+        UpdateStatus();
     }
 
     public char GetCell(int row, int col)
@@ -87,6 +94,7 @@ public class GameViewModel : INotifyPropertyChanged
         _game.Reset();
         IsThinking = false;
         Status = "Your turn";
+
         OnPropertyChanged(nameof(IsGameOver));
     }
 
