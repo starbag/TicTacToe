@@ -40,6 +40,7 @@ public class GameViewModel : INotifyPropertyChanged
     }
 
     public bool IsGameOver => _game.IsGameOver;
+    public char Winner => _game.Winner;
 
     public GameViewModel()
     {
