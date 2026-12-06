@@ -1,52 +1,88 @@
 <?xml version="1.0" encoding="utf-8" ?>
+
 <ContentPage
+    x:Class="TicTacToe.Views.HistoryPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Class="TicTacToe.Views.HistoryPage"
-    Title="Game History"
-    BackgroundColor="#0B1020">
+    NavigationPage.HasNavigationBar="False"
+    BackgroundColor="#07111F">
 
-    <ScrollView>
-        <VerticalStackLayout
-            Padding="22"
-            Spacing="18">
+    <Grid>
+        <BoxView Color="#07111F" />
 
-            <Label
-                Text="GAME HISTORY"
-                FontSize="28"
-                FontAttributes="Bold"
-                TextColor="#F8FAFC"
-                HorizontalOptions="Center" />
-
-            <Label
-                Text="YOUR PREVIOUS MATCHES"
-                FontSize="10"
-                CharacterSpacing="2"
-                TextColor="#64748B"
-                HorizontalOptions="Center" />
-
-            <Label
-                x:Name="EmptyLabel"
-                Text="No games played yet."
-                FontSize="16"
-                TextColor="#94A3B8"
-                HorizontalOptions="Center"
-                Margin="0,35,0,0" />
-
+        <ScrollView>
             <VerticalStackLayout
-                x:Name="HistoryList"
-                Spacing="12" />
+                Padding="22,30,22,28"
+                Spacing="18"
+                HorizontalOptions="Fill"
+                MaximumWidthRequest="600">
 
-            <Button
-                Text="BACK TO GAME"
-                FontAttributes="Bold"
-                TextColor="White"
-                BackgroundColor="#2563EB"
-                CornerRadius="14"
-                HeightRequest="52"
-                Clicked="OnBackClicked" />
+                <Grid ColumnDefinitions="48,*,48">
 
-        </VerticalStackLayout>
-    </ScrollView>
+                    <Button
+                        Grid.Column="0"
+                        Text="‹"
+                        FontSize="30"
+                        WidthRequest="46"
+                        HeightRequest="46"
+                        CornerRadius="15"
+                        BackgroundColor="#192B3E"
+                        TextColor="#FFFFFF"
+                        Clicked="OnBackClicked" />
+
+                    <Label
+                        Grid.Column="1"
+                        Text="GAME HISTORY"
+                        FontSize="23"
+                        FontAttributes="Bold"
+                        CharacterSpacing="2"
+                        HorizontalTextAlignment="Center"
+                        VerticalTextAlignment="Center"
+                        TextColor="#EAF8FF" />
+
+                </Grid>
+
+                <Border
+                    x:Name="StatusBorder"
+                    BackgroundColor="#17283B"
+                    Stroke="#344B63"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="16">
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label
+                            Text="YOUR JOURNEY"
+                            FontSize="11"
+                            CharacterSpacing="2"
+                            HorizontalTextAlignment="Center"
+                            TextColor="#78BBD9" />
+
+                        <Label
+                            Text="Previous matches"
+                            FontSize="17"
+                            FontAttributes="Bold"
+                            HorizontalTextAlignment="Center"
+                            TextColor="#FFFFFF" />
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <Label
+                    x:Name="EmptyLabel"
+                    Text="No games played yet."
+                    FontSize="14"
+                    HorizontalTextAlignment="Center"
+                    TextColor="#94A3B8"
+                    IsVisible="False"
+                    Margin="0,24,0,24" />
+
+                <VerticalStackLayout
+                    x:Name="HistoryList"
+                    Spacing="12" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 
 </ContentPage>

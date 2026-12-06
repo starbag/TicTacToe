@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Layouts;
 using TicTacToe.ViewModels;
@@ -124,6 +125,7 @@ public partial class GamePage : ContentPage
 
         _viewModel = new GameViewModel(difficulty);
         BindingContext = _viewModel;
+        DifficultyLabel.Text = $"{difficulty.ToUpperInvariant()} MODE";
 
         _buttons = new Button[]
         {
@@ -143,7 +145,7 @@ public partial class GamePage : ContentPage
         };
 
         ApplyTheme();
-
+        AddAmbientGlows();
         RootGrid.Children.Add(CreateEffectLayer());
 
         RefreshBoard();
@@ -154,9 +156,9 @@ public partial class GamePage : ContentPage
         RootGrid.Background = new LinearGradientBrush(
             new GradientStopCollection
             {
-                new(_theme.BackgroundStart, 0),
-                new(_theme.BackgroundMiddle, 0.5f),
-                new(_theme.BackgroundEnd, 1)
+            new(_theme.BackgroundStart, 0),
+            new(_theme.BackgroundMiddle, 0.5f),
+            new(_theme.BackgroundEnd, 1)
             },
             new Point(0, 0),
             new Point(1, 1));
@@ -187,7 +189,16 @@ public partial class GamePage : ContentPage
         HistoryButton.BorderColor = _theme.Accent.WithAlpha(0.65f);
         HistoryButton.TextColor = _theme.SecondaryText;
 
+        MainMenuButton.BackgroundColor = _theme.StatusBackground;
+        MainMenuButton.BorderColor = _theme.Accent.WithAlpha(0.5f);
         MainMenuButton.TextColor = _theme.SecondaryText;
+
+        foreach (Button button in _buttons)
+        {
+            button.BackgroundColor = _theme.EmptyCell;
+            button.BorderColor = _theme.Accent.WithAlpha(0.55f);
+            button.TextColor = _theme.SecondaryText;
+        }
     }
 
     private async void OnCellClicked(object? sender, EventArgs e)
@@ -303,6 +314,24 @@ public partial class GamePage : ContentPage
 
     private void RefreshBoard()
     {
+        if (_viewModel.IsThinking)
+        {
+            StatusLabel.Text = "AI THINKING";
+        }
+        else if (_viewModel.IsGameOver)
+        {
+            StatusLabel.Text = _viewModel.Winner switch
+            {
+                'X' => "YOU WON!",
+                'O' => "AI WON!",
+                _ => "IT'S A DRAW!"
+            };
+        }
+        else
+        {
+            StatusLabel.Text = "YOUR TURN";
+        }
+
         for (int i = 0; i < _buttons.Length; i++)
         {
             int row = i / 3;
@@ -535,5 +564,55 @@ public partial class GamePage : ContentPage
             particle.RotateTo(rotation, duration),
             particle.FadeTo(0, duration)
         );
+    }
+
+    private void AddAmbientGlows()
+    {
+        Ellipse[] glows =
+        {
+        new()
+        {
+            WidthRequest = 340,
+            HeightRequest = 340,
+            Fill = _theme.Glow.WithAlpha(0.13f),
+            HorizontalOptions = LayoutOptions.Start,
+            VerticalOptions = LayoutOptions.Start,
+            Margin = new Thickness(-180, 120, 0, 0),
+            InputTransparent = true
+        },
+        new()
+        {
+            WidthRequest = 300,
+            HeightRequest = 300,
+            Fill = _theme.Accent.WithAlpha(0.10f),
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.Center,
+            Margin = new Thickness(0, 0, -170, 0),
+            InputTransparent = true
+        },
+        new()
+        {
+            WidthRequest = 260,
+            HeightRequest = 260,
+            Fill = _theme.OColor.WithAlpha(0.09f),
+            HorizontalOptions = LayoutOptions.Start,
+            VerticalOptions = LayoutOptions.End,
+            Margin = new Thickness(-130, 0, 0, -130),
+            InputTransparent = true
+        },
+        new()
+        {
+            WidthRequest = 220,
+            HeightRequest = 220,
+            Fill = _theme.XColor.WithAlpha(0.08f),
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.End,
+            Margin = new Thickness(0, 0, -100, -100),
+            InputTransparent = true
+        }
+    };
+
+        foreach (Ellipse glow in glows)
+            RootGrid.Children.Insert(RootGrid.Children.Count - 1, glow);
     }
 }
