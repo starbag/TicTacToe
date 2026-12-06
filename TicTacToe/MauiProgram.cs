@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Plugin.Maui.Audio;
 using TicTacToe.Services;
+using TicTacToe.Views;
 
 namespace TicTacToe;
 
@@ -21,6 +22,7 @@ public static class MauiProgram
             });
 
         builder.Services.AddSingleton<AudioService>();
+        builder.Services.AddTransient<MenuPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

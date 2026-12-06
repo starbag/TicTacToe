@@ -1,0 +1,123 @@
+
+[
+  {
+    "Title": "Ensemble",
+    "Category": "Intro",
+    "AssetPath": "Audio/Intro/Ensemble.mp3"
+  },
+  {
+    "Title": "Animosity",
+    "Category": "Intro",
+    "AssetPath": "Audio/Intro/Animosity.mp3"
+  },
+  {
+    "Title": "Canyon",
+    "Category": "Intro",
+    "AssetPath": "Audio/Intro/Canyon.mp3"
+  },
+  {
+    "Title": "Amber",
+    "Category": "Intro",
+    "AssetPath": "Audio/Intro/Amber.mp3"
+  },
+  {
+    "Title": "Back to front",
+    "Category": "Intro",
+    "AssetPath": "Audio/Intro/Back to front.mp3"
+  },
+  {
+    "Title": "Cheater's waltz",
+    "Category": "Intro",
+    "AssetPath": "Audio/Intro/Cheater's waltz.mp3"
+  },
+  {
+    "Title": "Resurgence",
+    "Category": "Draw",
+    "AssetPath": "Audio/Draw/Resurgence.mp3"
+  },
+  {
+    "Title": "Aah",
+    "Category": "Draw",
+    "AssetPath": "Audio/Draw/Aah.mp3"
+  },
+  {
+    "Title": "Laurel",
+    "Category": "Draw",
+    "AssetPath": "Audio/Draw/Laurel.mp3"
+  },
+  {
+    "Title": "Defeat",
+    "Category": "Draw",
+    "AssetPath": "Audio/Draw/Defeat.mp3"
+  },
+  {
+    "Title": "Doomed",
+    "Category": "Draw",
+    "AssetPath": "Audio/Draw/Doomed.mp3"
+  },
+  {
+    "Title": "Relics",
+    "Category": "Draw",
+    "AssetPath": "Audio/Draw/Relics.mp3"
+  },
+  {
+    "Title": "Whenever you need someone",
+    "Category": "Victory",
+    "AssetPath": "Audio/Victory/Whenever you need someone.mp3"
+  },
+  {
+    "Title": "Torpedo",
+    "Category": "Victory",
+    "AssetPath": "Audio/Victory/Torpedo.mp3"
+  },
+  {
+    "Title": "Nuance",
+    "Category": "Victory",
+    "AssetPath": "Audio/Victory/Nuance.mp3"
+  },
+  {
+    "Title": "Relics",
+    "Category": "Victory",
+    "AssetPath": "Audio/Victory/Relics.mp3"
+  },
+  {
+    "Title": "Loved",
+    "Category": "Victory",
+    "AssetPath": "Audio/Victory/Loved.mp3"
+  },
+  {
+    "Title": "Voices",
+    "Category": "Victory",
+    "AssetPath": "Audio/Victory/Voices.mp3"
+  },
+  {
+    "Title": "Defeat",
+    "Category": "Defeat",
+    "AssetPath": "Audio/Defeat/Defeat.mp3"
+  },
+  {
+    "Title": "Obliquer",
+    "Category": "Defeat",
+    "AssetPath": "Audio/Defeat/Obliquer.mp3"
+  },
+  {
+    "Title": "Intermission",
+    "Category": "Defeat",
+    "AssetPath": "Audio/Defeat/Intermission.mp3"
+  },
+  {
+    "Title": "Backdrift",
+    "Category": "Defeat",
+    "AssetPath": "Audio/Defeat/Backdrift.mp3"
+  },
+  {
+    "Title": "Abandoned",
+    "Category": "Defeat",
+    "AssetPath": "Audio/Defeat/Abandoned.mp3"
+  },
+  {
+    "Title": "Advent",
+    "Category": "Defeat",
+    "AssetPath": "Audio/Defeat/Advent.mp3"
+  }
+]

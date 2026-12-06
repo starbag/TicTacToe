@@ -1,5 +1,7 @@
-﻿
+﻿using TicTacToe.Services;
+
 namespace TicTacToe.Views;
+
 
 public partial class MenuPage : ContentPage
 {
@@ -8,10 +10,13 @@ public partial class MenuPage : ContentPage
     private bool _isChangingTheme;
     private bool _introPlayed;
     private bool _introSkipped;
+    private readonly AudioService _audioService;
 
-    public MenuPage()
+    public MenuPage(AudioService audioService)
     {
         InitializeComponent();
+
+        _audioService = audioService;
 
         _currentTheme = Preferences.Get("MenuTheme", "Frost");
 
@@ -45,6 +50,8 @@ public partial class MenuPage : ContentPage
     private async Task PlayIntroAsync()
     {
         _introSkipped = false;
+
+        await _audioService.PlayRandomAsync("Intro");
 
         IntroOverlay.IsVisible = true;
         IntroOverlay.Opacity = 1;
@@ -168,7 +175,7 @@ public partial class MenuPage : ContentPage
         {
             await this.FadeTo(0, 180, Easing.CubicIn);
 
-            var gamePage = new GamePage(difficulty)
+            var gamePage = new GamePage(difficulty, _audioService)
             {
                 Opacity = 0
             };

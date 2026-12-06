@@ -2,6 +2,7 @@
 using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Layouts;
+using TicTacToe.Services;
 using TicTacToe.ViewModels;
 
 namespace TicTacToe.Views;
@@ -9,6 +10,7 @@ namespace TicTacToe.Views;
 public partial class GamePage : ContentPage
 {
     private readonly GameViewModel _viewModel;
+    private readonly AudioService _audioService;
     private readonly Button[] _buttons;
     private readonly Grid _effectLayer = new();
     private readonly AbsoluteLayout _particleLayer = new();
@@ -119,11 +121,14 @@ public partial class GamePage : ContentPage
         Color.FromArgb("#B6C9B9"),
         Color.FromArgb("#A5D6A7"));
 
-    public GamePage(string difficulty)
+    public GamePage(string difficulty, AudioService audioService)
     {
         InitializeComponent();
 
+        _audioService = audioService;
+
         _viewModel = new GameViewModel(difficulty);
+
         BindingContext = _viewModel;
         DifficultyLabel.Text = $"{difficulty.ToUpperInvariant()} MODE";
 
@@ -254,6 +259,16 @@ public partial class GamePage : ContentPage
     {
         await _viewModel.SaveFinishedGameAsync();
         RefreshBoard();
+
+        string category = _viewModel.Winner switch
+        {
+            'X' => "Victory",
+            'O' => "Defeat",
+            _ => "Draw"
+        };
+
+        await _audioService.PlayRandomAsync(category);
+
         await ShowResultEffectAsync();
     }
 
